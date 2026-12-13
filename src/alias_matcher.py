@@ -5,12 +5,27 @@
 AI(Embedding)를 호출하지 않는 가장 빠른 경로이다.
 """
 
+import re
 from dataclasses import dataclass
+
+# 회사 형태 표시와 지점명은 어느 기관인지와 상관없으므로 떼고 비교한다.
+_LEGAL_FORM_PATTERN = re.compile(r"\(주\)|㈜|\(유\)|\(재\)|\(사\)|주식회사|유한회사|재단법인|사단법인")
+_BRANCH_PATTERN = re.compile(r"\s*\(?[^\s()]*(지점|본점|영업부|출장소|지사|센터|금융센터)\)?$")
 
 
 def normalize_for_matching(text: str) -> str:
     """공백을 전부 제거하고 영문을 대문자로 바꿔 비교 가능한 형태로 만든다."""
     return "".join(text.split()).upper()
+
+
+def clean_vendor_name(text: str) -> str:
+    """'(주)신한은행', 'KB국민은행 역삼지점' 같은 표기에서 회사 형태·지점명을 떼어낸다.
+
+    지점명을 떼고 나서 아무것도 안 남으면(예: '본점') 원문을 그대로 둔다.
+    """
+    cleaned = _LEGAL_FORM_PATTERN.sub("", text).strip()
+    without_branch = _BRANCH_PATTERN.sub("", cleaned).strip()
+    return without_branch or cleaned or text
 
 
 @dataclass

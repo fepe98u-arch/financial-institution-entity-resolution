@@ -61,13 +61,12 @@ def test_apply_normalization_with_context_column_end_to_end():
     bank_row = next(r for r in rows if "대출이자" in r["context_text"])
     purchase_row = next(r for r in rows if "농산물" in r["context_text"])
 
-    # "농협"은 rapidfuzz로도 "NH농협"과 유사도 90점이 나와 FAST PATH(Fuzzy)에서
-    # 이미 자동 확정된다 — Context Rerank(AI PATH)까지 갈 필요가 없다.
+    # "농협"은 "NH농협"의 일부일 뿐이라(이름 전체 일치도가 낮음) FAST PATH에서 확정하지 않고,
+    # Context Rerank가 문맥의 금융 키워드("대출","이자")를 보고 확정한다.
     assert bank_row["review_status"] == "AUTO"
     assert bank_row["canonical_institution"] == "NH농협은행"
-    assert bank_row["normalization_method"] == "FUZZY"
+    assert bank_row["normalization_method"] == "CONTEXT_RERANK"
 
-    # 같은 vendor("농협")가 Fuzzy로 자동 확정될 뻔했지만, 문맥에 혼동 방지
-    # 키워드("농산물","원재료")가 있어 안전장치가 검토 필요로 되돌린다.
+    # 같은 vendor("농협")라도 문맥에 혼동 방지 키워드("농산물","원재료")가 있으면 검토 필요로 남는다.
     assert purchase_row["review_status"] == "NEEDS_REVIEW"
-    assert "안전장치" in purchase_row["reason"]
+    assert "혼동 방지 키워드" in purchase_row["reason"]

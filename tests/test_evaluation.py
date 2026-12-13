@@ -91,20 +91,19 @@ def test_baseline1_exact_alias_only_misses_fuzzy_and_context_cases():
     assert metrics["false_positive"] == 0  # 명확한 것만 다루므로 잘못 확정하는 일은 없어야 한다
 
 
-def test_baseline2_fuzzy_without_context_wrongly_confirms_ambiguous_purchase_case():
-    """실측 확인: Baseline2(Fuzzy만, 문맥 없음)는 '농협'+농산물 구매 문맥도 그냥 NH농협은행으로 확정해버린다.
+def test_baseline2_fuzzy_no_longer_confirms_partial_name_in_purchase_case():
+    """예전 Baseline2(Fuzzy만)는 '농협'+농산물 구매 문맥도 NH농협은행으로 확정해버렸다.
 
-    이게 바로 Context Rerank(Model4)가 필요한 이유를 보여주는 실제 사례다.
+    'NH농협'의 일부일 뿐인 '농협'에 WRatio가 90점을 줬기 때문이다. 이제 Fuzzy 자동 확정은
+    이름 전체 일치도(ratio)로 판단하므로, 문맥이 없어도 이 오확정이 생기지 않는다.
     """
     result_df, error = run_variant("Baseline2_Fuzzy", _institutions(), fuzzy_auto_threshold=90.0, embedding_floor=0.85)
     assert error is None
 
-    ambiguous_row = result_df.filter(pl.col("context_text").str.contains("농산물")).to_dicts()[0]
-    assert ambiguous_row["review_status"] == "AUTO"
-    assert ambiguous_row["canonical_institution"] == "NH농협은행"  # 실제로는 true_label=None이어야 함
-
-    metrics = compute_metrics(result_df)
-    assert metrics["false_positive"] >= 1
+    ambiguous_rows = result_df.filter(
+        pl.col("context_text").str.contains("농산물") & (pl.col("vendor") == "농협")
+    ).to_dicts()
+    assert ambiguous_rows and ambiguous_rows[0]["review_status"] == "NEEDS_REVIEW"
 
 
 @pytest.mark.skipif(not _EMBEDDING_AVAILABLE, reason=f"Embedding 모델을 사용할 수 없어 건너뜁니다: {_EMBEDDING_ERROR}")

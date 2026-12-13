@@ -1,0 +1,286 @@
+# 기본 금융기관 목록 (금융기관 찾기의 기준표)
+#
+# - 이 파일을 고치고 '3. 금융기관 찾기'를 실행하면(또는 관리자 메뉴 '금융기관 목록 관리'의
+#   '기본 금융기관 목록 넣기/업데이트' 버튼) 없는 기관·별칭만 데이터베이스에 추가된다.
+#   이미 등록된 기관을 지우거나 덮어쓰지는 않는다.
+# - 지역농협·신협·새마을금고·수협·산림조합·신용보증재단처럼 수가 너무 많은 곳은 여기에
+#   하나하나 넣지 않고, 이름 끝말(예: '…새마을금고')로 찾는다 (src/mutual_matcher.py).
+# - 별칭에 '하나', '신한', 'IBK', '미래에셋'처럼 같은 그룹의 여러 회사가 공유하는 이름은
+#   넣지 않는다. 넣으면 은행/카드/증권 중 무엇인지 문맥을 보지 않고 자동 확정되어 버린다.
+#   그런 이름은 retired_aliases로 비활성화한다.
+# - 회사명은 작성 시점(2026년) 기준 지식으로 만든 것이라, 최근 합병·사명 변경은 사람이
+#   한 번 검토해야 한다.
+
+defaults:
+  BANK:
+    keywords: 대출,차입,이자,예금,적금,계좌,송금,당좌,외화,환전
+  SECURITIES:
+    keywords: 증권,주식,유가증권,매매,위탁,CMA,펀드,RP,채권,예탁,투자
+  INSURANCE:
+    keywords: 보험,보험료,보험금,연금,퇴직연금,해약,약관대출
+  SAVINGS_BANK:
+    keywords: 대출,차입,이자,예금,적금
+  CARD:
+    keywords: 카드,카드대금,결제,가맹점,할부,리볼빙,법인카드
+  CAPITAL:
+    keywords: 리스,할부,대출,차입,이자,렌탈,금융리스,운용리스
+  GUARANTEE:
+    keywords: 보증,보증료,보증서,보증금,출자금,공제,이행보증
+  OTHER:
+    keywords: 대출,차입,이자,예금,송금,보험
+
+# 예전에 넣었지만 여러 회사가 공유하는 이름이라 자동 확정에 쓰면 위험한 별칭
+retired_aliases:
+  - 신한
+
+institutions:
+  # ---------------- 은행: 시중은행 ----------------
+  - {name: KB국민은행, type: BANK, english: KB Kookmin Bank, aliases: [국민은행, KB국민, KB BANK, 케이비국민, 국민銀, KB국민銀]}
+  - {name: 신한은행, type: BANK, english: Shinhan Bank, aliases: [신한 BIZ, 신한銀, 조흥은행]}
+  - {name: 하나은행, type: BANK, english: Hana Bank, aliases: [KEB하나은행, KEB하나, 외환은행, 한국외환은행, 하나銀]}
+  - {name: 우리은행, type: BANK, english: Woori Bank, aliases: [우리銀, 한빛은행, 한일은행, 상업은행]}
+  - {name: SC제일은행, type: BANK, english: Standard Chartered Bank Korea, aliases: [제일은행, 스탠다드차타드은행, SC은행, 한국스탠다드차타드은행]}
+  - {name: 한국씨티은행, type: BANK, english: Citibank Korea, aliases: [씨티은행, 시티은행, Citibank, 한미은행]}
+  - {name: iM뱅크, type: BANK, english: iM Bank, aliases: [대구은행, DGB대구은행, 아이엠뱅크, iM뱅크(대구은행)]}
+  # ---------------- 은행: 특수은행 ----------------
+  - name: NH농협은행
+    type: BANK
+    english: Nonghyup Bank
+    keywords: 대출,차입,이자,예금,계좌,송금
+    negative_keywords: 농산물,원재료,조합원,유통,증권
+    aliases: [농협은행, NH농협, 농은, NH Bank, Nonghyup Bank, 농협 강남, 농협(대출), 엔에이치농협은행]
+  - {name: IBK기업은행, type: BANK, english: Industrial Bank of Korea, aliases: [기업은행, 중소기업은행, 기은, IBK기업]}
+  - {name: KDB산업은행, type: BANK, english: Korea Development Bank, aliases: [산업은행, 한국산업은행, 산은]}
+  - {name: Sh수협은행, type: BANK, english: Suhyup Bank, aliases: [수협은행, Sh수협]}
+  - {name: 한국수출입은행, type: BANK, english: Export-Import Bank of Korea, aliases: [수출입은행, 수은, KEXIM]}
+  # ---------------- 은행: 지방은행 ----------------
+  - {name: BNK부산은행, type: BANK, english: Busan Bank, aliases: [부산은행]}
+  - {name: BNK경남은행, type: BANK, english: Kyongnam Bank, aliases: [경남은행]}
+  - {name: 광주은행, type: BANK, english: Kwangju Bank, aliases: [JB광주은행]}
+  - {name: 전북은행, type: BANK, english: Jeonbuk Bank, aliases: [JB전북은행]}
+  - {name: 제주은행, type: BANK, english: Jeju Bank, aliases: [신한제주은행]}
+  # ---------------- 은행: 인터넷전문은행 ----------------
+  - {name: 카카오뱅크, type: BANK, english: KakaoBank, aliases: [한국카카오은행, 카뱅, 카카오은행]}
+  - {name: 케이뱅크, type: BANK, english: K Bank, aliases: [K뱅크, 케이뱅크은행]}
+  - {name: 토스뱅크, type: BANK, english: Toss Bank, aliases: [토스은행]}
+  # ---------------- 은행: 외국은행 국내지점 (주요) ----------------
+  - {name: HSBC은행, type: BANK, english: HSBC, aliases: [홍콩상하이은행, 홍콩상하이은행 서울지점, HSBC]}
+  - {name: 도이치은행, type: BANK, english: Deutsche Bank, aliases: [도이치은행 서울지점, Deutsche Bank]}
+  - {name: JP모간체이스은행, type: BANK, english: JPMorgan Chase Bank, aliases: [제이피모간체이스은행, JP모건체이스은행, JPMorgan]}
+  - {name: 뱅크오브아메리카, type: BANK, english: Bank of America, aliases: [뱅크오브아메리카 서울지점, BOA, Bank of America]}
+  - {name: MUFG은행, type: BANK, english: MUFG Bank, aliases: [미쓰비시UFJ은행, 미쓰비시도쿄UFJ은행, MUFG]}
+  - {name: 미즈호은행, type: BANK, english: Mizuho Bank, aliases: [미즈호은행 서울지점, Mizuho]}
+  - {name: 미쓰이스미토모은행, type: BANK, english: Sumitomo Mitsui Banking Corporation, aliases: [SMBC, 스미토모미쓰이은행]}
+  - {name: 중국공상은행, type: BANK, english: Industrial and Commercial Bank of China, aliases: [ICBC, 공상은행]}
+  - {name: 중국은행, type: BANK, english: Bank of China, aliases: [Bank of China, 중국은행 서울지점]}
+  - {name: 중국건설은행, type: BANK, english: China Construction Bank, aliases: [건설은행, CCB]}
+  - {name: 중국농업은행, type: BANK, english: Agricultural Bank of China, aliases: [농업은행]}
+  - {name: 교통은행, type: BANK, english: Bank of Communications, aliases: [중국교통은행]}
+  - {name: BNP파리바은행, type: BANK, english: BNP Paribas, aliases: [BNP파리바, BNP Paribas]}
+  - {name: 소시에테제네랄은행, type: BANK, english: Societe Generale, aliases: [소시에테제네랄]}
+  - {name: 크레디아그리콜은행, type: BANK, english: Credit Agricole CIB, aliases: [크레디아그리콜, 크레디아그리콜CIB]}
+  - {name: ING은행, type: BANK, english: ING Bank, aliases: [ING은행 서울지점, 아이엔지은행]}
+  - {name: 웰스파고은행, type: BANK, english: Wells Fargo Bank, aliases: [Wells Fargo]}
+  - {name: DBS은행, type: BANK, english: DBS Bank, aliases: [싱가포르개발은행]}
+  - {name: ANZ은행, type: BANK, english: ANZ Bank, aliases: [호주뉴질랜드은행]}
+  # ---------------- 기타 예금·정책금융 ----------------
+  - {name: 우체국, type: OTHER, english: Korea Post, aliases: [우체국예금, 우체국보험, 우정사업본부, 우체국금융]}
+  - {name: 한국증권금융, type: SECURITIES, english: Korea Securities Finance Corporation, aliases: [증권금융, KSFC]}
+  - {name: 한국주택금융공사, type: GUARANTEE, english: Korea Housing Finance Corporation, aliases: [주택금융공사, HF공사]}
+
+  # ---------------- 증권 ----------------
+  - {name: 미래에셋증권, type: SECURITIES, english: Mirae Asset Securities, aliases: [미래에셋대우, 미래에셋대우증권, 대우증권]}
+  - {name: 한국투자증권, type: SECURITIES, english: Korea Investment & Securities, aliases: [한투증권, 한국투자증권(주)]}
+  - {name: NH투자증권, type: SECURITIES, english: NH Investment & Securities, aliases: [NH투자, NH증권, 엔에이치투자증권, NH농협증권]}
+  - {name: KB증권, type: SECURITIES, english: KB Securities, aliases: [KB투자증권, 현대증권, 케이비증권]}
+  - {name: 삼성증권, type: SECURITIES, english: Samsung Securities, aliases: []}
+  - {name: 키움증권, type: SECURITIES, english: Kiwoom Securities, aliases: [키움닷컴증권]}
+  - {name: 신한투자증권, type: SECURITIES, english: Shinhan Securities, aliases: [신한금융투자, 신한증권]}
+  - {name: 하나증권, type: SECURITIES, english: Hana Securities, aliases: [하나금융투자, 하나대투증권]}
+  - {name: 메리츠증권, type: SECURITIES, english: Meritz Securities, aliases: [메리츠종합금융증권, 메리츠종금증권]}
+  - {name: 대신증권, type: SECURITIES, english: Daishin Securities, aliases: []}
+  - {name: 한화투자증권, type: SECURITIES, english: Hanwha Investment & Securities, aliases: [한화증권]}
+  - {name: 교보증권, type: SECURITIES, english: Kyobo Securities, aliases: []}
+  - {name: 유안타증권, type: SECURITIES, english: Yuanta Securities Korea, aliases: [동양증권, 동양종합금융증권]}
+  - {name: 현대차증권, type: SECURITIES, english: Hyundai Motor Securities, aliases: [HMC투자증권]}
+  - {name: IBK투자증권, type: SECURITIES, english: IBK Securities, aliases: [IBK증권]}
+  - {name: DB증권, type: SECURITIES, english: DB Securities, aliases: [DB금융투자, 동부증권]}
+  - {name: SK증권, type: SECURITIES, english: SK Securities, aliases: []}
+  - {name: 유진투자증권, type: SECURITIES, english: Eugene Investment & Securities, aliases: [유진증권]}
+  - {name: iM증권, type: SECURITIES, english: iM Securities, aliases: [하이투자증권, 아이엠증권]}
+  - {name: LS증권, type: SECURITIES, english: LS Securities, aliases: [이베스트투자증권, 이트레이드증권]}
+  - {name: 신영증권, type: SECURITIES, english: Shinyoung Securities, aliases: []}
+  - {name: 부국증권, type: SECURITIES, english: Bookook Securities, aliases: []}
+  - {name: 한양증권, type: SECURITIES, english: Hanyang Securities, aliases: []}
+  - {name: 상상인증권, type: SECURITIES, english: Sangsangin Investment & Securities, aliases: [골든브릿지투자증권]}
+  - {name: BNK투자증권, type: SECURITIES, english: BNK Securities, aliases: [BNK증권]}
+  - {name: 다올투자증권, type: SECURITIES, english: Daol Investment & Securities, aliases: [KTB투자증권]}
+  - {name: 카카오페이증권, type: SECURITIES, english: Kakaopay Securities, aliases: [바로투자증권]}
+  - {name: 토스증권, type: SECURITIES, english: Toss Securities, aliases: []}
+  - {name: 우리투자증권, type: SECURITIES, english: Woori Investment Securities, aliases: [한국포스증권, 우리종합금융]}
+  - {name: 리딩투자증권, type: SECURITIES, english: Leading Investment & Securities, aliases: []}
+  - {name: 코리아에셋투자증권, type: SECURITIES, english: Korea Asset Investment Securities, aliases: []}
+  - {name: 흥국증권, type: SECURITIES, english: Heungkuk Securities, aliases: []}
+  - {name: DS투자증권, type: SECURITIES, english: DS Investment & Securities, aliases: []}
+  - {name: 케이프투자증권, type: SECURITIES, english: Cape Investment & Securities, aliases: []}
+
+  # ---------------- 생명보험 ----------------
+  - {name: 삼성생명, type: INSURANCE, english: Samsung Life Insurance, aliases: [삼성생명보험]}
+  - {name: 한화생명, type: INSURANCE, english: Hanwha Life Insurance, aliases: [한화생명보험, 대한생명]}
+  - {name: 교보생명, type: INSURANCE, english: Kyobo Life Insurance, aliases: [교보생명보험]}
+  - {name: 신한라이프, type: INSURANCE, english: Shinhan Life Insurance, aliases: [신한라이프생명, 신한생명, 오렌지라이프]}
+  - {name: NH농협생명, type: INSURANCE, english: NongHyup Life Insurance, aliases: [농협생명]}
+  - {name: 동양생명, type: INSURANCE, english: Tongyang Life Insurance, aliases: [동양생명보험]}
+  - {name: ABL생명, type: INSURANCE, english: ABL Life Insurance, aliases: [ABL생명보험, 알리안츠생명]}
+  - {name: 미래에셋생명, type: INSURANCE, english: Mirae Asset Life Insurance, aliases: [미래에셋생명보험, PCA생명]}
+  - {name: KB라이프생명, type: INSURANCE, english: KB Life Insurance, aliases: [KB라이프, KB생명, 푸르덴셜생명]}
+  - {name: 흥국생명, type: INSURANCE, english: Heungkuk Life Insurance, aliases: [흥국생명보험]}
+  - {name: DB생명, type: INSURANCE, english: DB Life Insurance, aliases: [동부생명]}
+  - {name: 메트라이프생명, type: INSURANCE, english: MetLife Korea, aliases: [메트라이프]}
+  - {name: 라이나생명, type: INSURANCE, english: Lina Life Insurance, aliases: [라이나생명보험]}
+  - {name: AIA생명, type: INSURANCE, english: AIA Life Korea, aliases: [AIA생명보험]}
+  - {name: 푸본현대생명, type: INSURANCE, english: Fubon Hyundai Life Insurance, aliases: [현대라이프생명, 현대라이프]}
+  - {name: 하나생명, type: INSURANCE, english: Hana Life Insurance, aliases: [하나생명보험]}
+  - {name: KDB생명, type: INSURANCE, english: KDB Life Insurance, aliases: [KDB생명보험, 금호생명]}
+  - {name: iM라이프생명, type: INSURANCE, english: iM Life Insurance, aliases: [iM라이프, DGB생명]}
+  - {name: IBK연금보험, type: INSURANCE, english: IBK Pension Insurance, aliases: []}
+  - {name: 교보라이프플래닛생명, type: INSURANCE, english: Kyobo Lifeplanet Life Insurance, aliases: [교보라이프플래닛]}
+  - {name: BNP파리바카디프생명, type: INSURANCE, english: BNP Paribas Cardif Life Insurance, aliases: [카디프생명]}
+  - {name: 처브라이프생명, type: INSURANCE, english: Chubb Life Korea, aliases: [처브라이프]}
+  # ---------------- 손해보험 ----------------
+  - {name: 삼성화재, type: INSURANCE, english: Samsung Fire & Marine Insurance, aliases: [삼성화재해상보험, 삼성화재보험]}
+  - {name: 현대해상, type: INSURANCE, english: Hyundai Marine & Fire Insurance, aliases: [현대해상화재보험, 현대해상보험]}
+  - {name: DB손해보험, type: INSURANCE, english: DB Insurance, aliases: [DB손보, 동부화재, 동부화재해상보험]}
+  - {name: KB손해보험, type: INSURANCE, english: KB Insurance, aliases: [KB손보, LIG손해보험]}
+  - {name: 메리츠화재, type: INSURANCE, english: Meritz Fire & Marine Insurance, aliases: [메리츠화재해상보험]}
+  - {name: 한화손해보험, type: INSURANCE, english: Hanwha General Insurance, aliases: [한화손보]}
+  - {name: 롯데손해보험, type: INSURANCE, english: Lotte Insurance, aliases: [롯데손보]}
+  - {name: 흥국화재, type: INSURANCE, english: Heungkuk Fire & Marine Insurance, aliases: [흥국화재해상보험]}
+  - {name: NH농협손해보험, type: INSURANCE, english: NongHyup Property & Casualty Insurance, aliases: [농협손해보험, 농협손보]}
+  - {name: MG손해보험, type: INSURANCE, english: MG Non-Life Insurance, aliases: [MG손보, 그린손해보험]}
+  - {name: 하나손해보험, type: INSURANCE, english: Hana Insurance, aliases: [하나손보, 더케이손해보험]}
+  - {name: 캐롯손해보험, type: INSURANCE, english: Carrot General Insurance, aliases: [캐롯손보]}
+  - {name: 신한EZ손해보험, type: INSURANCE, english: Shinhan EZ General Insurance, aliases: [신한이지손해보험, BNP파리바카디프손해보험]}
+  - {name: 카카오페이손해보험, type: INSURANCE, english: Kakaopay General Insurance, aliases: [카카오페이손보]}
+  - {name: AXA손해보험, type: INSURANCE, english: AXA General Insurance, aliases: [악사손해보험, AXA다이렉트]}
+  - {name: 에이스손해보험, type: INSURANCE, english: Chubb (ACE) Korea, aliases: [처브손해보험, ACE손해보험]}
+  - {name: AIG손해보험, type: INSURANCE, english: AIG Korea, aliases: [AIG손보]}
+  - {name: 코리안리재보험, type: INSURANCE, english: Korean Re, aliases: [코리안리]}
+  - {name: SGI서울보증, type: INSURANCE, english: SGI Seoul Guarantee, aliases: [서울보증보험, 서울보증]}
+
+  # ---------------- 저축은행 (주요) ----------------
+  - {name: SBI저축은행, type: SAVINGS_BANK, aliases: [에스비아이저축은행]}
+  - {name: OK저축은행, type: SAVINGS_BANK, aliases: [오케이저축은행]}
+  - {name: 웰컴저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 한국투자저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 페퍼저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 애큐온저축은행, type: SAVINGS_BANK, aliases: [HK저축은행]}
+  - {name: 다올저축은행, type: SAVINGS_BANK, aliases: [유진저축은행]}
+  - {name: 모아저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 상상인저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 상상인플러스저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 신한저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: KB저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 하나저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 우리금융저축은행, type: SAVINGS_BANK, aliases: [우리저축은행]}
+  - {name: NH저축은행, type: SAVINGS_BANK, aliases: [농협저축은행]}
+  - {name: IBK저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: BNK저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 키움저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 키움예스저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 대신저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 유안타저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 예가람저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 고려저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: JT저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: JT친애저축은행, type: SAVINGS_BANK, aliases: [친애저축은행]}
+  - {name: 더케이저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 동양저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 바로저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 스카이저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 인성저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 조은저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 대한저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 오투저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 푸른저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 금화저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 남양저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 삼정저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 세람저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 안국저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 대백저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 드림저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 머스트삼일저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 민국저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 센트럴저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 스마트저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 영진저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 융창저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 진주저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 청주저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 한성저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 한화저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 흥국저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 동원제일저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 대아저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 국제저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: CK저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 솔브레인저축은행, type: SAVINGS_BANK, aliases: []}
+  - {name: 아산저축은행, type: SAVINGS_BANK, aliases: []}
+
+  # ---------------- 카드 ----------------
+  - {name: 신한카드, type: CARD, english: Shinhan Card, aliases: [LG카드]}
+  - {name: 삼성카드, type: CARD, english: Samsung Card, aliases: []}
+  - {name: KB국민카드, type: CARD, english: KB Kookmin Card, aliases: [국민카드, KB카드]}
+  - {name: 현대카드, type: CARD, english: Hyundai Card, aliases: []}
+  - {name: 롯데카드, type: CARD, english: Lotte Card, aliases: []}
+  - {name: 우리카드, type: CARD, english: Woori Card, aliases: []}
+  - {name: 하나카드, type: CARD, english: Hana Card, aliases: [외환카드, 하나SK카드]}
+  - {name: BC카드, type: CARD, english: BC Card, aliases: [비씨카드]}
+  - {name: NH농협카드, type: CARD, english: NH Card, aliases: [농협카드, NH카드]}
+  - {name: IBK기업카드, type: CARD, aliases: [기업카드, IBK카드]}
+
+  # ---------------- 캐피탈·할부금융·리스 ----------------
+  - {name: 현대캐피탈, type: CAPITAL, english: Hyundai Capital, aliases: []}
+  - {name: 현대커머셜, type: CAPITAL, english: Hyundai Commercial, aliases: []}
+  - {name: KB캐피탈, type: CAPITAL, english: KB Capital, aliases: [우리파이낸셜]}
+  - {name: 신한캐피탈, type: CAPITAL, english: Shinhan Capital, aliases: []}
+  - {name: 하나캐피탈, type: CAPITAL, english: Hana Capital, aliases: []}
+  - {name: 우리금융캐피탈, type: CAPITAL, english: Woori Financial Capital, aliases: [아주캐피탈, 우리캐피탈]}
+  - {name: JB우리캐피탈, type: CAPITAL, english: JB Woori Capital, aliases: []}
+  - {name: BNK캐피탈, type: CAPITAL, english: BNK Capital, aliases: []}
+  - {name: 롯데캐피탈, type: CAPITAL, english: Lotte Capital, aliases: []}
+  - {name: NH농협캐피탈, type: CAPITAL, english: NH Capital, aliases: [농협캐피탈]}
+  - {name: IBK캐피탈, type: CAPITAL, english: IBK Capital, aliases: []}
+  - {name: iM캐피탈, type: CAPITAL, english: iM Capital, aliases: [DGB캐피탈]}
+  - {name: 메리츠캐피탈, type: CAPITAL, english: Meritz Capital, aliases: []}
+  - {name: 한국캐피탈, type: CAPITAL, english: Hankook Capital, aliases: []}
+  - {name: 효성캐피탈, type: CAPITAL, english: Hyosung Capital, aliases: []}
+  - {name: 산은캐피탈, type: CAPITAL, english: KDB Capital, aliases: [KDB캐피탈]}
+  - {name: 미래에셋캐피탈, type: CAPITAL, english: Mirae Asset Capital, aliases: []}
+  - {name: 한국투자캐피탈, type: CAPITAL, english: Korea Investment Capital, aliases: []}
+  - {name: 키움캐피탈, type: CAPITAL, english: Kiwoom Capital, aliases: []}
+  - {name: OK캐피탈, type: CAPITAL, english: OK Capital, aliases: []}
+  - {name: 애큐온캐피탈, type: CAPITAL, english: Acuon Capital, aliases: []}
+  - {name: 오릭스캐피탈코리아, type: CAPITAL, english: ORIX Capital Korea, aliases: [오릭스캐피탈]}
+  - {name: 메르세데스벤츠파이낸셜서비스코리아, type: CAPITAL, aliases: [벤츠파이낸셜, 메르세데스벤츠파이낸셜]}
+  - {name: BMW파이낸셜서비스코리아, type: CAPITAL, aliases: [BMW파이낸셜]}
+  - {name: 폭스바겐파이낸셜서비스코리아, type: CAPITAL, aliases: [폭스바겐파이낸셜]}
+  - {name: 도이치파이낸셜, type: CAPITAL, aliases: []}
+  - {name: 롯데오토리스, type: CAPITAL, aliases: []}
+
+  # ---------------- 보증기관·공제조합 ----------------
+  - {name: 신용보증기금, type: GUARANTEE, english: Korea Credit Guarantee Fund, aliases: [신보, KODIT]}
+  - {name: 기술보증기금, type: GUARANTEE, english: Korea Technology Finance Corporation, aliases: [기보, KIBO]}
+  - {name: 주택도시보증공사, type: GUARANTEE, english: Korea Housing & Urban Guarantee Corporation, aliases: [HUG, 대한주택보증]}
+  - {name: 한국무역보험공사, type: GUARANTEE, english: Korea Trade Insurance Corporation, aliases: [무역보험공사, K-SURE, 한국수출보험공사]}
+  - {name: 건설공제조합, type: GUARANTEE, aliases: [CG건설공제조합]}
+  - {name: 전문건설공제조합, type: GUARANTEE, aliases: [KFAC]}
+  - {name: 엔지니어링공제조합, type: GUARANTEE, aliases: []}
+  - {name: 소프트웨어공제조합, type: GUARANTEE, aliases: [SW공제조합]}
+  - {name: 기계설비건설공제조합, type: GUARANTEE, aliases: [설비건설공제조합]}
+  - {name: 정보통신공제조합, type: GUARANTEE, aliases: []}
+  - {name: 전기공사공제조합, type: GUARANTEE, aliases: []}
+  - {name: 대한소방공제회, type: GUARANTEE, aliases: []}
+  - {name: 한국교직원공제회, type: OTHER, aliases: [교직원공제회]}
+  - {name: 군인공제회, type: OTHER, aliases: []}

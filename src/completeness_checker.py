@@ -14,6 +14,7 @@ B = 분개장에서 표준 금융기관으로 확인된 것
 
 import polars as pl
 
+from src.description_scanner import MENTION_COLUMN, MENTION_SEPARATOR, mentions_contain
 from src.normalization_pipeline import apply_normalization
 
 CONFIRMED_STATUSES = ["AUTO", "HUMAN"]
@@ -40,12 +41,34 @@ def normalize_company_list(
         use_embedding=use_embedding,
         context_column=None,
         embedding_floor=embedding_floor,
+        assume_financial=True,
     )
 
 
 def _confirmed_institution_names(result_df: pl.DataFrame) -> set[str]:
+    """확정된 거래처의 금융기관 + 적요에서 발견한 금융기관 (분개장 결과에 그 열이 있을 때)."""
     confirmed = result_df.filter(pl.col("review_status").is_in(CONFIRMED_STATUSES))
-    return set(confirmed["canonical_institution"].drop_nulls().unique().to_list())
+    names = set(confirmed["canonical_institution"].drop_nulls().unique().to_list())
+    names |= mentioned_institution_names(result_df)
+    return names
+
+
+def mentioned_institution_names(result_df: pl.DataFrame) -> set[str]:
+    """적요에서 발견한 금융기관 이름 전체."""
+    if MENTION_COLUMN not in result_df.columns:
+        return set()
+    mentions = result_df[MENTION_COLUMN].drop_nulls().unique().to_list()
+    return {name for text in mentions for name in text.split(MENTION_SEPARATOR)}
+
+
+def _institution_rows(journal_result_df: pl.DataFrame, canonical_institution: str) -> pl.DataFrame:
+    """그 기관이 거래처로 확정됐거나, 적요에 그 기관이 적힌 분개 행."""
+    condition = pl.col("review_status").is_in(CONFIRMED_STATUSES) & (
+        pl.col("canonical_institution") == canonical_institution
+    )
+    if MENTION_COLUMN in journal_result_df.columns:
+        condition = condition | mentions_contain(canonical_institution)
+    return journal_result_df.filter(condition)
 
 
 def compare_completeness(
@@ -78,23 +101,24 @@ def summarize_journal_by_institution(
     if not canonical_names:
         return pl.DataFrame({"canonical_institution": [], "journal_count": []})
 
-    confirmed = journal_result_df.filter(
-        pl.col("review_status").is_in(CONFIRMED_STATUSES) & pl.col("canonical_institution").is_in(canonical_names)
-    )
-
-    agg_exprs = [pl.len().alias("journal_count")]
-    if amount_column and amount_column in journal_result_df.columns:
-        agg_exprs.append(pl.col(amount_column).sum().alias("total_amount"))
-
-    return confirmed.group_by("canonical_institution").agg(agg_exprs)
+    has_amount = bool(amount_column) and amount_column in journal_result_df.columns
+    rows = []
+    for name in canonical_names:
+        matched = _institution_rows(journal_result_df, name)
+        row = {"canonical_institution": name, "journal_count": matched.height}
+        if MENTION_COLUMN in journal_result_df.columns:
+            # 거래처가 아니라 적요에만 이름이 나온 줄 수 — 어디서 찾았는지 보여주기 위함
+            row["description_only_count"] = matched.filter(pl.col("canonical_institution").fill_null("") != name).height
+        if has_amount:
+            row["total_amount"] = matched[amount_column].sum()
+        rows.append(row)
+    return pl.DataFrame(rows)
 
 
 def get_institution_detail_rows(
     journal_result_df: pl.DataFrame, canonical_institution: str, detail_columns: list[str]
 ) -> pl.DataFrame:
     """추가 검토 후보 하나에 대해, 분개장에서 발견된 관련 원본 분개 행을 모은다."""
-    confirmed = journal_result_df.filter(
-        pl.col("review_status").is_in(CONFIRMED_STATUSES) & (pl.col("canonical_institution") == canonical_institution)
-    )
+    confirmed = _institution_rows(journal_result_df, canonical_institution)
     available_columns = [c for c in detail_columns if c in confirmed.columns]
     return confirmed.select(available_columns) if available_columns else confirmed

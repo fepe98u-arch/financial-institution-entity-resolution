@@ -15,6 +15,7 @@ from src.database.connection import check_connection, get_session
 from src.database.models import (
     CompletenessResult,
     FeedbackLabel,
+    InstitutionMaster,
     HumanReview,
     NormalizationResult,
     PerformanceLog,
@@ -32,6 +33,13 @@ def _login(at: AppTest) -> None:
         pytest.skip("APP_PASSWORD가 .env에 없어 화면 흐름 테스트를 진행할 수 없습니다.")
     at.text_input[0].set_value(_APP_PASSWORD).run(timeout=APP_TIMEOUT)
     at.button[0].click().run(timeout=APP_TIMEOUT)
+
+
+def _go(at: AppTest, page_name: str) -> None:
+    """사이드바 메뉴로 이동한다. 관리자 메뉴는 '관리자 메뉴 보기'를 켜야 나타난다."""
+    if page_name not in at.sidebar.radio[0].options:
+        at.sidebar.checkbox[0].check().run(timeout=APP_TIMEOUT)
+    at.sidebar.radio[0].set_value(page_name).run(timeout=APP_TIMEOUT)
 
 
 def _cleanup_run(run_id: int | None) -> None:
@@ -80,11 +88,11 @@ def test_generate_sample_data():
     at.run(timeout=APP_TIMEOUT)
     _login(at)
 
-    at.sidebar.radio[0].set_value("분개장 업로드").run(timeout=APP_TIMEOUT)
+    _go(at, "1. 분개장 올리기")
     at.button[0].click().run(timeout=APP_TIMEOUT)  # "샘플 분개 생성" 버튼
 
     assert not at.exception
-    assert any("생성 완료" in s.value for s in at.success)
+    assert any("샘플" in s.value for s in at.success)
 
 
 def test_column_mapping_builds_context_text():
@@ -92,10 +100,10 @@ def test_column_mapping_builds_context_text():
     at.run(timeout=APP_TIMEOUT)
     _login(at)
 
-    at.sidebar.radio[0].set_value("분개장 업로드").run(timeout=APP_TIMEOUT)
+    _go(at, "1. 분개장 올리기")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("컬럼 Mapping").run(timeout=APP_TIMEOUT)
+    _go(at, "2. 항목 지정")
     # selectbox 순서: 전표번호, 전표일자, 거래처*, 적요, 계정과목, 상대계정, 금액
     at.selectbox[2].set_value("거래처").run(timeout=APP_TIMEOUT)
     at.selectbox[3].set_value("적요").run(timeout=APP_TIMEOUT)
@@ -105,16 +113,16 @@ def test_column_mapping_builds_context_text():
     at.button[0].click().run(timeout=APP_TIMEOUT)  # "context_text 생성 및 미리보기" 버튼
 
     assert not at.exception
-    assert any("context_text" in s.value for s in at.success)
+    assert any("저장했습니다" in s.value for s in at.success)
 
 
-@pytest.mark.parametrize("page_name", ["금융기관 Master", "Alias Master", "Database 상태"])
+@pytest.mark.parametrize("page_name", ["금융기관 목록 관리", "별칭 관리", "저장된 작업"])
 def test_db_pages_load_without_crashing(page_name):
     """PostgreSQL이 연결되어 있지 않아도 이 화면들이 에러 없이 '연결 필요' 안내를 보여줘야 한다."""
     at = AppTest.from_file("app.py")
     at.run(timeout=APP_TIMEOUT)
     _login(at)
-    at.sidebar.radio[0].set_value(page_name).run(timeout=APP_TIMEOUT)
+    _go(at, page_name)
 
     assert not at.exception
     if not _DB_CONNECTED:
@@ -129,24 +137,24 @@ def test_normalization_end_to_end_via_ui():
     at.run(timeout=APP_TIMEOUT)
     _login(at)
 
-    at.sidebar.radio[0].set_value("금융기관 Master").run(timeout=APP_TIMEOUT)
+    _go(at, "금융기관 목록 관리")
     at.button[0].click().run(timeout=APP_TIMEOUT)  # 샘플 마스터 데이터 추가 (이미 있으면 건너뜀)
 
-    at.sidebar.radio[0].set_value("분개장 업로드").run(timeout=APP_TIMEOUT)
+    _go(at, "1. 분개장 올리기")
     at.button[0].click().run(timeout=APP_TIMEOUT)  # 샘플 분개 생성
 
-    at.sidebar.radio[0].set_value("컬럼 Mapping").run(timeout=APP_TIMEOUT)
+    _go(at, "2. 항목 지정")
     at.selectbox[2].set_value("거래처").run(timeout=APP_TIMEOUT)
     at.selectbox[3].set_value("적요").run(timeout=APP_TIMEOUT)
     at.selectbox[4].set_value("계정과목").run(timeout=APP_TIMEOUT)
     at.selectbox[5].set_value("상대계정").run(timeout=APP_TIMEOUT)
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("금융기관 정규화").run(timeout=APP_TIMEOUT)
+    _go(at, "3. 금융기관 찾기")
     at.button[0].click().run(timeout=APP_TIMEOUT)  # 정규화 실행
 
     assert not at.exception
-    assert any("정규화를 완료" in s.value for s in at.success)
+    assert any("줄을 확인했습니다" in s.value for s in at.success)
 
     _cleanup_run(at.session_state["current_run_id"] if "current_run_id" in at.session_state else None)
 
@@ -158,23 +166,23 @@ def test_human_review_approve_via_ui():
     at.run(timeout=APP_TIMEOUT)
     _login(at)
 
-    at.sidebar.radio[0].set_value("금융기관 Master").run(timeout=APP_TIMEOUT)
+    _go(at, "금융기관 목록 관리")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("분개장 업로드").run(timeout=APP_TIMEOUT)
+    _go(at, "1. 분개장 올리기")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("컬럼 Mapping").run(timeout=APP_TIMEOUT)
+    _go(at, "2. 항목 지정")
     at.selectbox[2].set_value("거래처").run(timeout=APP_TIMEOUT)
     at.selectbox[3].set_value("적요").run(timeout=APP_TIMEOUT)
     at.selectbox[4].set_value("계정과목").run(timeout=APP_TIMEOUT)
     at.selectbox[5].set_value("상대계정").run(timeout=APP_TIMEOUT)
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("금융기관 정규화").run(timeout=APP_TIMEOUT)
+    _go(at, "3. 금융기관 찾기")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("Human Review").run(timeout=APP_TIMEOUT)
+    _go(at, "4. 직접 확인")
     assert not at.exception
 
     if not at.radio:
@@ -191,6 +199,46 @@ def test_human_review_approve_via_ui():
     _cleanup_run(at.session_state["current_run_id"] if "current_run_id" in at.session_state else None)
 
 
+@pytest.mark.skipif(not _DB_CONNECTED, reason="PostgreSQL 연결 없이는 Human Review 화면을 끝까지 테스트할 수 없어 건너뜁니다.")
+def test_human_review_change_to_typed_institution_via_ui():
+    """'다른 금융기관으로 변경'에서 목록에 없는 기관명을 직접 입력하면 새로 등록되고 반영되는지 확인한다."""
+    typed_name = "테스트직접입력증권"
+    at = AppTest.from_file("app.py")
+    at.run(timeout=APP_TIMEOUT)
+    _login(at)
+
+    _go(at, "1. 분개장 올리기")
+    at.button[0].click().run(timeout=APP_TIMEOUT)
+    _go(at, "2. 항목 지정")
+    at.button[0].click().run(timeout=APP_TIMEOUT)
+    _go(at, "3. 금융기관 찾기")
+    at.button[0].click().run(timeout=APP_TIMEOUT)
+    _go(at, "4. 직접 확인")
+    run_id = at.session_state["current_run_id"] if "current_run_id" in at.session_state else None
+
+    try:
+        if not at.radio or at.radio[0].label != "판단":
+            return
+        at.radio[0].set_value("다른 금융기관으로 변경").run(timeout=APP_TIMEOUT)
+        at.selectbox[0].set_value("(직접 입력)").run(timeout=APP_TIMEOUT)
+        at.text_input[0].set_value(typed_name).run(timeout=APP_TIMEOUT)
+        at.selectbox[1].set_value("증권").run(timeout=APP_TIMEOUT)
+        at.button[0].click().run(timeout=APP_TIMEOUT)
+
+        assert not at.exception
+        assert any("반영했습니다" in s.value for s in at.success)
+        result_df = at.session_state["normalized_df"]
+        assert typed_name in result_df["canonical_institution"].to_list()
+    finally:
+        _cleanup_run(run_id)
+        session = get_session()
+        try:
+            session.execute(delete(InstitutionMaster).where(InstitutionMaster.canonical_name == typed_name))
+            session.commit()
+        finally:
+            session.close()
+
+
 @pytest.mark.skipif(not _DB_CONNECTED, reason="PostgreSQL 연결 없이는 완전성 비교 화면을 끝까지 테스트할 수 없어 건너뜁니다.")
 def test_completeness_comparison_finds_additional_candidate_via_ui():
     """샘플 회사 목록에서 일부러 뺀 KB국민은행이 '추가 검토 후보(B-A)'로 잡히는지 화면으로 확인한다."""
@@ -198,31 +246,36 @@ def test_completeness_comparison_finds_additional_candidate_via_ui():
     at.run(timeout=APP_TIMEOUT)
     _login(at)
 
-    at.sidebar.radio[0].set_value("금융기관 Master").run(timeout=APP_TIMEOUT)
+    _go(at, "금융기관 목록 관리")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("분개장 업로드").run(timeout=APP_TIMEOUT)
+    _go(at, "1. 분개장 올리기")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("컬럼 Mapping").run(timeout=APP_TIMEOUT)
+    _go(at, "2. 항목 지정")
     at.selectbox[2].set_value("거래처").run(timeout=APP_TIMEOUT)
     at.selectbox[3].set_value("적요").run(timeout=APP_TIMEOUT)
     at.selectbox[4].set_value("계정과목").run(timeout=APP_TIMEOUT)
     at.selectbox[5].set_value("상대계정").run(timeout=APP_TIMEOUT)
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("금융기관 정규화").run(timeout=APP_TIMEOUT)
+    _go(at, "3. 금융기관 찾기")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("회사 금융기관 목록").run(timeout=APP_TIMEOUT)
+    _go(at, "5. 회사 제출 목록")
     at.button[0].click().run(timeout=APP_TIMEOUT)  # 샘플 회사 목록 생성 (NH농협은행/신한은행만)
 
-    at.sidebar.radio[0].set_value("완전성 비교").run(timeout=APP_TIMEOUT)
+    _go(at, "6. 누락 후보 확인")
     at.button[0].click().run(timeout=APP_TIMEOUT)  # 완전성 비교 실행
 
     assert not at.exception
     metrics = {m.label: m.value for m in at.metric}
-    assert metrics.get("B - A (추가 검토 후보)") == "1"
+    # 샘플 회사 목록(NH농협은행/신한은행)에 없는 KB국민은행, 분개장의 'NH투자'(증권 매매 정산)가 잡힌
+    # NH투자증권, 그리고 거래처는 일반 회사지만 적요에 적힌 하나은행·강남새마을금고가 후보가 된다.
+    assert set(at.session_state["completeness_result"]["additional_candidates"]) == {
+        "KB국민은행", "NH투자증권", "하나은행", "강남새마을금고"
+    }
+    assert metrics.get("회사 목록에 없음 (추가 검토 후보)") == "4"
 
     run_id = at.session_state["current_run_id"] if "current_run_id" in at.session_state else None
     _cleanup_run(run_id)
@@ -234,10 +287,10 @@ def test_model_performance_runs_all_variants_via_ui():
     at.run(timeout=APP_TIMEOUT)
     _login(at)
 
-    at.sidebar.radio[0].set_value("금융기관 Master").run(timeout=APP_TIMEOUT)
+    _go(at, "금융기관 목록 관리")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("모델 성능").run(timeout=APP_TIMEOUT)
+    _go(at, "정확도 평가")
     at.button[0].click().run(timeout=60)
 
     assert not at.exception
@@ -250,10 +303,10 @@ def test_processing_performance_measures_real_timing_via_ui():
     at.run(timeout=APP_TIMEOUT)
     _login(at)
 
-    at.sidebar.radio[0].set_value("금융기관 Master").run(timeout=APP_TIMEOUT)
+    _go(at, "금융기관 목록 관리")
     at.button[0].click().run(timeout=APP_TIMEOUT)
 
-    at.sidebar.radio[0].set_value("처리 성능").run(timeout=APP_TIMEOUT)
+    _go(at, "속도 측정")
     at.number_input[0].set_value(10000).run(timeout=APP_TIMEOUT)
     at.button[0].click().run(timeout=60)
 

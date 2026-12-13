@@ -44,12 +44,12 @@ def test_duplicate_unresolved_rows_are_embedded_only_once(monkeypatch):
 
     monkeypatch.setattr(pipeline, "find_embedding_candidates", spy)
 
-    # "OO농협"이라는 확정 못하는 표현을 1,000번 반복 (같은 vendor, 같은 context).
+    # "가상상사"라는 확정 못하는 표현을 1,000번 반복 (같은 vendor, 같은 context).
     n_repeats = 1000
     df = pl.DataFrame(
         {
-            "거래처": ["OO농협"] * n_repeats,
-            "context_text": ["OO농협 | 농산물 구매대금 지급 | 원재료 | 외상매입금"] * n_repeats,
+            "거래처": ["가상상사"] * n_repeats,
+            "context_text": ["가상상사 | 용역비 지급 | 용역비 | 외상매입금"] * n_repeats,
         }
     )
 
